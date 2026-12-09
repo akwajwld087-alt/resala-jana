@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رسالة إلى حبيبتي ابنتي جنى</title>
+<meta name="claude:search" content="An online flipbook of the Arabic book رسالة إلى حبيبتي ابنتي جنى, a father's letters to his daughter. Readers turn the pages of the printed book with a 3D page-turn effect, jump to a chapter from the contents panel, or browse page thumbnails. A deep teal reading room with the white and gold book in the middle; on phones the pages swipe one at a time. Also known as a digital book viewer or page-flip e-book.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* VOICE tender occasion: a father's book, calm and warm, few hues
+   IDEA the printed book lying open on a reading table, pages turning from left to right like an Arabic book
+   PICTURE the book itself, as large as the screen allows, with real page turns
+   COLOUR deep sea-teal room taken from the cover watercolour, white pages, cover gold #d4ad5c as the accent
+   TYPE Aref Ruqaa (the book's title face) + Tajawal for controls
+   LAYOUT laptop: slim title bar, book centred, control bar below; phone: one page at a time, swiped */
+:root{color-scheme:dark;--bg:#14302e;--bg2:#0c1f1e;--ink:#f3ede2;--soft:#b9c9c3;--gold:#d4ad5c;--panel:#10292a;--line:rgba(212,173,92,.35)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 45%,#24524d 0%,var(--bg) 45%,var(--bg2) 100%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+button{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;padding:12px max(3vw,16px);flex-wrap:wrap}
+.name{margin:0;font:700 clamp(26px,3vw,36px)/1.05 "Aref Ruqaa",serif;color:var(--gold)}
+.by{color:var(--soft);font-size:15px}
+.tools{margin-inline-start:auto;display:flex;gap:8px}
+.btn{min-width:44px;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:15px}
+.btn:hover{background:rgba(212,173,92,.14)}
+.btn:focus-visible,.th:focus-visible,.toc a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stage{position:relative;display:grid;place-items:center;padding:8px 16px}
+.book{position:relative;width:calc(var(--pw) * 2);height:var(--ph);perspective:2800px;transition:transform .7s ease;cursor:pointer;touch-action:pan-y}
+.leaf{position:absolute;top:0;left:0;width:50%;height:100%;transform-origin:100% 50%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.35,.05,.2,1)}
+.leaf.turned{transform:rotateY(180deg)}
+.jump .leaf,.jump{transition:none}
+.face{position:absolute;inset:0;background:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.face.b{transform:rotateY(180deg)}
+.book::before{content:"";position:absolute;top:0;bottom:0;left:0;right:0;box-shadow:0 18px 45px rgba(0,0,0,.45);transition:left .5s,right .5s}
+.book[data-s=start]::before{right:50%}
+.book[data-s=end]::before{left:50%}
+.face img{width:100%;height:100%;display:block;object-fit:cover}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none}
+.face.f::after{background:linear-gradient(to left,rgba(0,0,0,.16),rgba(0,0,0,0) 7%)}
+.face.b::after{background:linear-gradient(to right,rgba(0,0,0,.16),rgba(0,0,0,0) 7%)}
+.face.blank{background:#fbfaf7}
+.wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);pointer-events:none}
+.strip{display:none;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip figure{flex:0 0 100%;margin:0;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:4px 8px}
+.strip img{max-width:100%;max-height:100%;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px max(3vw,16px) 14px;flex-wrap:wrap}
+.where{min-width:9.5em;text-align:center;font-weight:500;white-space:nowrap}
+.bar input{width:min(320px,40vw);accent-color:var(--gold);height:44px}
+.hint{color:var(--soft);font-size:13px;text-align:center;width:100%;margin:0}
+.panel{position:fixed;inset:0;display:none;background:rgba(5,15,15,.55);z-index:50}
+.panel.open{display:block}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.35)}
+.sheet header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.sheet h2{margin:0;font:700 28px/1.1 "Aref Ruqaa",serif;color:var(--gold)}
+.scroll{overflow-y:auto;padding:8px 18px 24px}
+.toc{list-style:none;margin:0 0 18px;padding:0}
+.toc a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.07);color:var(--ink);text-decoration:none}
+.toc a:hover{background:rgba(212,173,92,.1)}
+.toc small{color:var(--gold);font-size:13px;grid-column:1}
+.toc b{font-weight:500;grid-column:1}
+.toc span{grid-row:1/3;grid-column:2;align-self:center;color:var(--soft);font-variant-numeric:tabular-nums}
+.sheet h3{margin:6px 0 10px;font-size:15px;font-weight:500;color:var(--soft)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.th{border:0;padding:0;background:none;cursor:pointer;text-align:center;color:var(--soft);font-size:13px}
+.th img{width:100%;aspect-ratio:874/1240;object-fit:cover;background:#fff;display:block;margin-bottom:4px;border:2px solid transparent}
+.th.on img{border-color:var(--gold)}
+@media(max-width:720px){
+  .book{display:none}
+  .strip{display:flex}
+  .stage{padding:0}
+  .by{display:none}
+  .btn .lbl{display:none}
+  .where{min-width:0;flex:1;font-size:15px}
+  .bar{flex-wrap:wrap;gap:6px}
+  .bar input{width:100%;order:9}
+  .hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){.leaf,.book{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="name">رسالة إلى حبيبتي ابنتي جنى</h1>
+  <span class="by">وصية أب لابنته · تأليف راجي رحمة ربه</span>
+  <div class="tools">
+    <button class="btn" id="tocBtn" aria-label="الفهرس"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl">الفهرس</span></button>
+    <button class="btn" id="fsBtn" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+<main class="stage" id="stage">
+  <div class="book" id="book" aria-label="الكتاب"><div class="wait" id="wait">جاري تحميل الكتاب…</div></div>
+  <div class="strip" id="strip" dir="rtl" aria-label="صفحات الكتاب"></div>
+</main>
+<footer class="bar">
+  <button class="btn" id="firstBtn" aria-label="الغلاف"><svg viewBox="0 0 24 24"><path d="M7 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
+  <button class="btn" id="prevBtn" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span class="lbl">السابقة</span></button>
+  <span class="where" id="where" aria-live="polite">الغلاف</span>
+  <button class="btn" id="nextBtn" aria-label="الصفحة التالية"><span class="lbl">التالية</span><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="btn" id="lastBtn" aria-label="الغلاف الخلفي"><svg viewBox="0 0 24 24"><path d="M17 6l-6 6 6 6M11 6l-6 6 6 6"/></svg></button>
+  <input type="range" id="slider" min="0" max="48" value="0" dir="rtl" aria-label="التنقل في الكتاب">
+  <p class="hint">اضغط على الصفحة اليسرى للتقليب للأمام، أو على اليمنى للرجوع. الأسهم في لوحة المفاتيح تعمل أيضًا.</p>
+</footer>
+<div class="panel" id="panel">
+  <aside class="sheet" role="dialog" aria-label="الفهرس">
+    <header><h2>الفهرس</h2><button class="btn" id="closeBtn" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="scroll">
+      <ul class="toc" id="toc"></ul>
+      <h3>كل الصفحات</h3>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+  </aside>
+</div>
+<script>
+{
+const N = 93, L = Math.floor(N / 2) + 2, R = 1240 / 874;
+const seq = ['front'].concat(Array.from({length: N}, (_, i) => 'p' + (i + 1)), ['back']);
+const chapters = [
+  ['', 'الفهرس', 2],
+  ['المقدمة', 'إلى جنى.. حبيبة أبيها', 4],
+  ['الفصل الأول', 'من أنتِ؟ ولماذا خلقكِ الله؟', 9],
+  ['الفصل الثاني', 'هل تعرفين ربكِ حقًّا؟', 15],
+  ['الفصل الثالث', 'كيف تحبين الله؟', 24],
+  ['الفصل الرابع', 'الصلاة.. موعدكِ مع الله', 31],
+  ['الفصل الخامس', 'القرآن الكريم.. ربيع قلبكِ', 38],
+  ['الفصل السادس', 'الحجاب والعفة.. تاجكِ وطريق عزتكِ', 44],
+  ['الفصل السابع', 'صديقاتكِ.. مَن تأخذ بيدكِ إلى الجنة؟', 51],
+  ['الفصل الثامن', 'بر الوالدين.. طريقكِ إلى رضا الرحمن', 58],
+  ['الفصل التاسع', 'مراقبة الله.. كوني مع الله في السر والعلن', 67],
+  ['الفصل العاشر والأخير', 'دوام التوبة والاستغفار.. لا تيأسي من رحمة الله', 76],
+  ['خاتمة الكتاب', 'ابنتي الحبيبة.. هذه وصيتي لكِ', 88]
+];
+const $ = id => document.getElementById(id);
+const book = $('book'), strip = $('strip'), stage = $('stage'), slider = $('slider'), where = $('where');
+const ar = n => n.toLocaleString('ar-EG');
+const src = (k, small) => 'img/' + (small ? 't/' : '') + k + '.jpg?v=4';
+const single = matchMedia('(max-width: 720px)');
+let cur = 0, view = 0, lock = 0;
+
+// seq index <-> spread view (RTL: right page even, left page odd)
+const toView = i => i <= 0 ? 0 : i >= N + 1 ? L : (i % 2 ? (i + 1) / 2 : i / 2 + 1);
+const toSeq = v => v <= 0 ? 0 : v >= L ? N + 1 : Math.min(N, 2 * v - 1);
+
+// build the leaves: leaf j shows page 2j-1 on its front (left) and 2j on its back (right)
+const leaves = [];
+for (let j = 0; j < L; j++) {
+  const f = j === 0 ? 'front' : 2 * j - 1 <= N ? 'p' + (2 * j - 1) : null;
+  const b = j === 0 ? null : 2 * j <= N ? 'p' + (2 * j) : j === L - 1 ? 'back' : null;
+  const el = document.createElement('div');
+  el.className = 'leaf';
+  el.innerHTML = [['f', f], ['b', b]].map(([s, k]) => k
+    ? '<div class="face ' + s + '"><img alt="" data-src="' + src(k) + '"></div>'
+    : '<div class="face ' + s + ' blank"></div>').join('');
+  book.appendChild(el);
+  leaves.push(el);
+}
+const hydrate = v => {
+  for (let j = Math.max(0, v - 3); j < Math.min(L, v + 3); j++)
+    leaves[j].querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+};
+const firstImg = leaves[0].querySelector('img');
+firstImg.addEventListener('load', () => $('wait').remove(), {once: true});
+
+// phone strip: one page per snap
+strip.innerHTML = seq.map((k, i) => '<figure><img loading="lazy" alt="' + (i === 0 ? 'الغلاف' : i === N + 1 ? 'الغلاف الخلفي' : 'صفحة ' + ar(i)) + '" src="' + src(k) + '"></figure>').join('');
+const figs = strip.children;
+
+// contents panel
+$('toc').innerHTML = chapters.map(([lab, t, p]) => '<li><a href="#page-' + p + '">' + (lab ? '<small>' + lab + '</small>' : '') + '<b>' + t + '</b><span>' + ar(p) + '</span></a></li>').join('');
+$('thumbs').innerHTML = seq.map((k, i) => '<button class="th" data-i="' + i + '"><img loading="lazy" alt="" src="' + src(k, 1) + '">' + (i === 0 ? 'الغلاف' : i === N + 1 ? 'الخلفي' : ar(i)) + '</button>').join('');
+
+function size() {
+  const w = stage.clientWidth - 32, h = stage.clientHeight - 16;
+  const ph = Math.max(200, Math.min(h, (w / 2) * R));
+  book.style.setProperty('--ph', ph + 'px');
+  book.style.setProperty('--pw', ph / R + 'px');
+}
+
+function label() {
+  if (single.matches) {
+    where.textContent = cur === 0 ? 'الغلاف' : cur === N + 1 ? 'الغلاف الخلفي' : 'صفحة ' + ar(cur) + ' من ' + ar(N);
+  } else {
+    const v = view, r = 2 * v - 2, l = 2 * v - 1;
+    where.textContent = v === 0 ? 'الغلاف' : v === L ? 'الغلاف الخلفي'
+      : v === 1 ? 'صفحة ' + ar(1) : l > N ? 'صفحة ' + ar(r) : 'صفحتا ' + ar(r) + ' و' + ar(l);
+  }
+  $('prevBtn').disabled = $('firstBtn').disabled = cur === 0;
+  $('nextBtn').disabled = $('lastBtn').disabled = cur === N + 1;
+  document.querySelectorAll('.th.on').forEach(t => t.classList.remove('on'));
+  const th = document.querySelector('.th[data-i="' + cur + '"]');
+  if (th) th.classList.add('on');
+}
+
+function setView(v, animate) {
+  v = Math.max(0, Math.min(L, v));
+  const old = view;
+  view = v;
+  hydrate(v);
+  const jump = !animate || Math.abs(v - old) > 1;
+  if (jump) book.classList.add('jump');
+  leaves.forEach((el, j) => {
+    el.classList.toggle('turned', j < v);
+    el.style.zIndex = j < v ? j + 1 : L - j;
+  });
+  if (!jump && v !== old) {
+    const moving = leaves[Math.min(v, old)];
+    moving.style.zIndex = L + 5;
+    clearTimeout(moving.t);
+    moving.t = setTimeout(() => { moving.style.zIndex = moving.classList.contains('turned') ? Math.min(v, old) + 1 : L - Math.min(v, old); }, 900);
+  }
+  book.dataset.s = v === 0 ? 'start' : v === L ? 'end' : 'open';
+  book.style.transform = v === 0 ? 'translateX(25%)' : v === L ? 'translateX(-25%)' : 'none';
+  if (jump) { void book.offsetWidth; requestAnimationFrame(() => book.classList.remove('jump')); }
+}
+
+function go(i, animate = true) {
+  cur = Math.max(0, Math.min(N + 1, i));
+  if (single.matches) {
+    slider.max = N + 1;
+    slider.value = cur;
+    lock = Date.now();
+    figs[cur].scrollIntoView({behavior: animate ? 'smooth' : 'instant', inline: 'center', block: 'nearest'});
+  } else {
+    slider.max = L;
+    setView(toView(cur), animate);
+    slider.value = view;
+  }
+  label();
+}
+const step = d => single.matches ? go(cur + d) : go(toSeq(view + d));
+
+$('nextBtn').onclick = () => step(1);
+$('prevBtn').onclick = () => step(-1);
+$('firstBtn').onclick = () => go(0, false);
+$('lastBtn').onclick = () => go(N + 1, false);
+slider.oninput = () => single.matches ? go(+slider.value, false) : go(toSeq(+slider.value), false);
+
+book.addEventListener('click', e => {
+  const r = book.getBoundingClientRect();
+  step(e.clientX < r.left + r.width / 2 ? 1 : -1);
+});
+let sx = null;
+book.addEventListener('pointerdown', e => { sx = e.clientX; });
+book.addEventListener('pointerup', e => {
+  if (sx === null) return;
+  const dx = e.clientX - sx; sx = null;
+  if (Math.abs(dx) > 50) { step(dx > 0 ? 1 : -1); book.dataset.swiped = 1; }
+});
+book.addEventListener('click', e => { if (book.dataset.swiped) { e.stopImmediatePropagation(); delete book.dataset.swiped; } }, true);
+
+let st;
+strip.addEventListener('scroll', () => {
+  clearTimeout(st);
+  st = setTimeout(() => {
+    if (Date.now() - lock < 900) return;
+    cur = Math.round(Math.abs(strip.scrollLeft) / strip.clientWidth);
+    slider.value = cur;
+    label();
+  }, 80);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') return closePanel();
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); step(-1); }
+  if (e.key === 'Home') go(0, false);
+  if (e.key === 'End') go(N + 1, false);
+});
+
+const panel = $('panel');
+const closePanel = () => panel.classList.remove('open');
+$('tocBtn').onclick = () => { panel.classList.add('open'); $('closeBtn').focus(); };
+$('closeBtn').onclick = closePanel;
+panel.addEventListener('click', e => { if (e.target === panel) closePanel(); });
+$('thumbs').addEventListener('click', e => { const t = e.target.closest('.th'); if (t) { closePanel(); go(+t.dataset.i, false); } });
+$('toc').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  e.preventDefault();
+  closePanel();
+  go(+a.getAttribute('href').slice(6), false);
+});
+
+$('fsBtn').onclick = () => {
+  const d = document;
+  (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => {});
+};
+
+const fromHash = () => {
+  const m = location.hash.match(/^#page-(\d+)$/);
+  if (m) go(+m[1], false);
+  else if (location.hash === '#back') go(N + 1, false);
+  else if (location.hash === '#cover') go(0, false);
+};
+window.addEventListener('hashchange', fromHash);
+
+const sizer = new ResizeObserver(() => { size(); });
+sizer.observe(stage);
+single.addEventListener('change', () => go(cur, false));
+size();
+go(0, false);
+fromHash();
+}
+</script>
+</body>
+</html>
